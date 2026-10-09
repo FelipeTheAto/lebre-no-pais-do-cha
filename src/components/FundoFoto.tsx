@@ -13,9 +13,12 @@ import type { ImgConf } from "@/config/midia";
 //   • classe   → geometria + recorte da imagem (inset-0 w-full h-full object-cover object-[x_y])
 //   • mascara  → fade das bordas da imagem (default: some no topo e na base)
 //   • scrim    → degradê escuro por cima (onde escurece pro texto, onde clareia pra imagem)
+//
+// filtro (opcional, vem da seção, não do painel): filtro de cor aplicado na foto —
+// usado em "O chá esfria" pra cena perder o calor durante a leitura.
 const FADE_VERTICAL = "linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%)";
 
-const FundoFoto = ({ conf }: { conf: ImgConf }) => {
+const FundoFoto = ({ conf, filtro }: { conf: ImgConf; filtro?: string }) => {
   if (!conf.mostrar) return null;
   const mascara = conf.mascara ?? FADE_VERTICAL;
   return (
@@ -24,7 +27,7 @@ const FundoFoto = ({ conf }: { conf: ImgConf }) => {
         src={conf.src}
         alt={conf.alt}
         className={`absolute z-0 ${conf.classe}`}
-        style={{ ...conf.estilo, WebkitMaskImage: mascara, maskImage: mascara }}
+        style={{ ...conf.estilo, WebkitMaskImage: mascara, maskImage: mascara, ...(filtro && { filter: filtro }) }}
         loading="lazy" />
 
       {conf.scrim &&
