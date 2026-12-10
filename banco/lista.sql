@@ -76,6 +76,7 @@ begin
   if aceite is not true then return jsonb_build_object('ok', false, 'motivo', 'aceite'); end if;
   -- nome só com letras (barra link, código e propaganda); telefone com DDD que existe
   if v_nome !~ '^[[:alpha:]][[:alpha:] .''’-]{1,79}$'
+     or v_nome ~ '\.[^ ]'  -- "Ana S. Lima" passa, "golpe.com" não
      or v_fone !~ '^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9[0-9]{8}|[2-5][0-9]{7})$' then
     return jsonb_build_object('ok', false, 'motivo', 'dados');
   end if;
