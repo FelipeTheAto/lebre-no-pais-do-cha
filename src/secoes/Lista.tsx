@@ -1,6 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { LISTA_ATIVA, THEATO } from "@/config";
-import { useEntrada } from "@/rolagem";
 
 const formataFone = (v: string) => {
   const n = v.replace(/\D/g, "").slice(0, 11);
@@ -10,8 +9,6 @@ const formataFone = (v: string) => {
 };
 
 const Lista = () => {
-  const ref = useRef<HTMLElement>(null);
-  useEntrada(ref);
   const [fone, setFone] = useState("");
   const [pronto, setPronto] = useState<null | { nome: string; cidade: string }>(null);
 
@@ -23,11 +20,11 @@ const Lista = () => {
   };
 
   return (
-    <section ref={ref} id="lista" className="secao laranja corte lista">
-      <img className="lista-xicara" src="/img/xicara-cha.webp" alt="" loading="lazy" width="1000" height="1472" />
+    <section id="lista" className="secao laranja corte lista">
+      <div className="lista-copa" aria-hidden="true"><img data-entra className="lista-xicara" src="/img/xicara-cha.webp" alt="" loading="lazy" width="1000" height="1472" /></div>
       <div className="miolo lista-grade">
         <div className="lista-texto">
-          <h2 className="titulo">Ainda <b>tem <span className="eco eco-claro" data-eco="chá.">chá.</span></b></h2>
+          <h2 className="titulo" data-entra>Ainda <b>tem <span className="eco eco-claro" data-entra data-eco="chá.">chá.</span></b></h2>
           <p>A próxima temporada ainda não tem data. Deixe seu contato e a sua cidade, e a Lebre avisa você primeiro.</p>
         </div>
 

@@ -15,6 +15,8 @@ const Corpo = () => {
     el.style.setProperty("--fant", (1 - 0.72 * s).toFixed(3));
     el.style.setProperty("--real", (0.28 + 0.72 * s).toFixed(3));
   });
+  const foto = useRef<HTMLImageElement>(null);
+  useRolagem(foto, "passa", (p) => { if (!calmo) foto.current?.style.setProperty("--perto", (1.13 - 0.13 * p).toFixed(4)); });
   return (
     <section className="secao palco corte corpo">
       <div className="miolo corpo-grade">
@@ -25,11 +27,11 @@ const Corpo = () => {
           </svg>
         </div>
         <div className="corpo-texto">
-          <h2 className="titulo titulo-m">No palco, a Lebre <b>não está sozinha.</b></h2>
+          <h2 className="titulo titulo-m" data-entra>No palco, a Lebre <b>não está sozinha.</b></h2>
           <p>Uma bailarina acompanha a atriz do começo ao fim, como extensão da consciência dela. Enquanto uma dá voz ao texto, a outra dá corpo ao que não se consegue dizer.</p>
         </div>
       </div>
-      <img className="corpo-foto" src="/img/as-duas.webp" srcSet="/img/as-duas-m.webp 1000w, /img/as-duas.webp 2000w" sizes="(max-width: 760px) 150vw, 100vw" alt="A atriz e a bailarina ajoelhadas lado a lado, uma olhando para a outra" loading="lazy" width="2000" height="1496" />
+      <img ref={foto} className="corpo-foto" src="/img/as-duas.webp" srcSet="/img/as-duas-m.webp 1000w, /img/as-duas.webp 2000w" sizes="(max-width: 760px) 150vw, 100vw" alt="A atriz e a bailarina ajoelhadas lado a lado, uma olhando para a outra" loading="lazy" width="2000" height="1496" />
     </section>
   );
 };

@@ -9,7 +9,7 @@ const perguntas = [
 const Perguntas = () => (
   <section id="perguntas" className="secao pessego corte perguntas">
     <div className="miolo perguntas-grade">
-      <h2 className="titulo">Antes do <b>primeiro gole.</b></h2>
+      <h2 className="titulo" data-entra>Antes do <b>primeiro gole.</b></h2>
       <div>
         {perguntas.map(([p, r]) => (
           <details key={p}>

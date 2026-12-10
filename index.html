@@ -22,7 +22,13 @@
 
     <script>
       // Quem desligou as animações no aparelho vê a versão calma. Para conferir a versão completa mesmo assim: ?animado
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches && !/[?&]animado/.test(location.search)) document.documentElement.classList.add("calmo");
+      (function () {
+        var escolha = null;
+        try { escolha = localStorage.getItem("lebre-animacoes"); } catch (e) {}
+        if (/[?&]animado/.test(location.search)) escolha = "sim";
+        var calmo = escolha ? escolha === "nao" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.documentElement.classList.add(calmo ? "calmo" : "vivo");
+      })();
     </script>
     <script>
       // Meta Pixel e Analytics só rodam no endereço oficial. Em teste, nada é medido.

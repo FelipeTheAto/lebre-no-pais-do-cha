@@ -1,14 +1,10 @@
-import { useRef } from "react";
-import { useEntrada } from "@/rolagem";
 
 const Roda = () => {
-  const ref = useRef<HTMLElement>(null);
-  useEntrada(ref);
   return (
-    <section ref={ref} className="secao pessego corte roda">
+    <section className="secao pessego corte roda">
       <div className="miolo roda-grade">
         <div className="roda-texto">
-          <h2 className="titulo">Quando a luz acende, <b>a conversa <span className="eco" data-eco="começa.">começa.</span></b></h2>
+          <h2 className="titulo" data-entra>Quando a luz acende, <b>a conversa <span className="eco" data-entra data-eco="começa.">começa.</span></b></h2>
           <p>Depois de cada sessão, o público é convidado para uma roda com um psicólogo e a equipe da peça. É a hora de dar nome ao que o espetáculo mexeu.</p>
           <p>As sessões e as rodas têm <b>intérprete de LIBRAS</b>.</p>
         </div>

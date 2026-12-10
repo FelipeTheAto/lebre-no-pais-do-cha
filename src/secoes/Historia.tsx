@@ -1,14 +1,10 @@
-import { useRef } from "react";
-import { useEntrada } from "@/rolagem";
 
 const Historia = () => {
-  const ref = useRef<HTMLElement>(null);
-  useEntrada(ref);
   return (
-    <section ref={ref} id="historia" className="secao pessego corte historia">
+    <section id="historia" className="secao pessego corte historia">
       <i className="fio fio-vermelho" data-entra aria-hidden="true" />
       <div className="miolo">
-        <h2 className="titulo">Você conhece a história. <b>Mas nunca a viu por este <span className="eco" data-eco="ângulo.">ângulo.</span></b></h2>
+        <h2 className="titulo" data-entra>Você conhece a história. <b>Mas nunca a viu por este <span className="eco" data-entra data-eco="ângulo.">ângulo.</span></b></h2>
 
         <div className="hist-grade">
           <div className="hist-texto">

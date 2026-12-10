@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { limita, semMovimento, trecho, useRolagem } from "@/rolagem";
+import { limita, semMovimento, trecho, trocaAnimacoes, useRolagem } from "@/rolagem";
 
 // Onde está o olho dentro da imagem lebre-olho.webp (frações da largura e da altura)
 const OLHO = { x: 0.283, y: 0.457, raio: 0.026 };
@@ -10,18 +10,17 @@ const ROSTO = { x: 0.46, y: 0.35 };
 const Abertura = () => {
   const secao = useRef<HTMLElement>(null);
   const quadro = useRef<HTMLDivElement>(null);
+  const caixa = useRef<HTMLDivElement>(null);
   const lebre = useRef<HTMLImageElement>(null);
   const foto = useRef<HTMLImageElement>(null);
   const med = useRef({ raioOlho: 20, raioTotal: 1500, dx: 0, dy: 0 });
   const [calmo] = useState(semMovimento);
 
   const mede = () => {
-    const q = quadro.current, l = lebre.current;
-    if (!q || !l) return;
-    // offset* ignora a escala aplicada durante a rolagem
-    const caixa = l.parentElement as HTMLElement;
-    const x = caixa.offsetLeft + l.offsetWidth * OLHO.x;
-    const y = caixa.offsetTop + l.offsetHeight * OLHO.y;
+    const q = quadro.current, l = lebre.current, cx = caixa.current;
+    if (!q || !l || !cx) return;
+        const x = cx.offsetLeft + l.offsetWidth * OLHO.x;
+    const y = cx.offsetTop + l.offsetHeight * OLHO.y;
     q.style.setProperty("--ex", `${x}px`);
     q.style.setProperty("--ey", `${y}px`);
     // quanto a foto precisa andar para o rosto começar em cima do olho
@@ -51,14 +50,30 @@ const Abertura = () => {
     return () => ro.disconnect();
   }, []);
 
+  // a lebre acompanha o mouse com o olho (no toque, o olho passeia sozinho: ver .ab-pupila)
+  useEffect(() => {
+    const q = quadro.current, cx = caixa.current;
+    if (!q || !cx || calmo || !window.matchMedia("(pointer: fine)").matches) return;
+    cx.classList.add("segue");
+    const olha = (e: PointerEvent) => {
+      const r = q.getBoundingClientRect();
+      const ex = parseFloat(q.style.getPropertyValue("--ex")) + r.left, ey = parseFloat(q.style.getPropertyValue("--ey")) + r.top;
+      const dx = e.clientX - ex, dy = e.clientY - ey, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 260);
+      cx.style.setProperty("--olhax", ((dx / d) * f).toFixed(3));
+      cx.style.setProperty("--olhay", ((dy / d) * f).toFixed(3));
+    };
+    window.addEventListener("pointermove", olha, { passive: true });
+    return () => window.removeEventListener("pointermove", olha);
+  }, [calmo]);
+
   useRolagem(secao, "preso", (p) => {
     const q = quadro.current;
-    if (!q || calmo) return;
+    if (!q) return;
     const k = trecho(p, 0.05, 0.62);
     const { raioOlho, raioTotal } = med.current;
     const r = k <= 0 ? 0 : raioOlho * Math.min(1, k * 8) + (raioTotal - raioOlho) * Math.pow(k, 2.6);
     q.style.setProperty("--r", `${r.toFixed(1)}px`);
-    q.style.setProperty("--zoom", (1 + 0.5 * Math.pow(k, 1.6)).toFixed(4));
+    if (!calmo) q.style.setProperty("--zoom", (1 + 0.5 * Math.pow(k, 1.6)).toFixed(4));
     q.style.setProperty("--texto", limita(1 - k * 2.6).toFixed(3));
     q.style.setProperty("--sombra", trecho(p, 0.42, 0.62).toFixed(3));
     q.style.setProperty("--pergunta", trecho(p, 0.6, 0.78).toFixed(3));
@@ -73,12 +88,16 @@ const Abertura = () => {
   });
 
   return (
-    <section ref={secao} id="topo" className={`abertura ${calmo ? "abertura-calma" : ""}`}>
+    <section ref={secao} id="topo" className="abertura">
       <div ref={quadro} className="ab-quadro">
         <div className="ab-marca">
           <div className="ab-recorte" aria-hidden="true" />
-          <div className="ab-lebre">
-            <img ref={lebre} src="/img/lebre-olho.webp" alt="Ilustração de uma lebre com chá vermelho escorrendo do olho" width="1500" height="2125" {...{ fetchpriority: "high" }} onLoad={mede} />
+          <div ref={caixa} className="ab-lebre">
+            <div className="ab-zoom"><div className="ab-cabeca">
+            <img className="ab-corpo" ref={lebre} src="/img/lebre-olho.webp" alt="Ilustração de uma lebre com chá vermelho escorrendo do olho" width="1500" height="2125" {...{ fetchpriority: "high" }} onLoad={mede} />
+            <div className="ab-fio" aria-hidden="true" />
+            <div className="ab-olho" aria-hidden="true"><img src="/img/olho-iris.webp" alt="" /><img className="ab-pupila" src="/img/olho-pupila.webp" alt="" /></div>
+            </div></div>
           </div>
           <div className="ab-texto">
             <h1><img src="/img/logo-lavanda.svg" alt="Lebre no País do Chá" width="790" height="766" /></h1>
@@ -86,6 +105,7 @@ const Abertura = () => {
             <div className="ab-acoes">
               <a href="#lista" className="botao">Quero ser avisado</a>
               <a href="#filme" className="ligacao">Ver o filme</a>
+              {calmo && <button type="button" className="ligacao" onClick={trocaAnimacoes}>Ligar animações</button>}
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { INSTAGRAM } from "@/config";
+import { semMovimento, trocaAnimacoes } from "@/rolagem";
 
 const Rodape = () => (
   <footer className="rodape">
@@ -9,6 +10,7 @@ const Rodape = () => (
           <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">@lebrenopaisdocha</a>
           <a href="/programa">Programa da peça</a>
           <a href="https://theato.com.br" target="_blank" rel="noopener noreferrer">TheAto Produções</a>
+          <button type="button" onClick={trocaAnimacoes}>{semMovimento() ? "Ligar animações" : "Desligar animações"}</button>
         </nav>
       </div>
       <picture>

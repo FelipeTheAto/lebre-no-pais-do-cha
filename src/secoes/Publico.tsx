@@ -1,5 +1,6 @@
-import { useRef } from "react";
-import { useEntrada } from "@/rolagem";
+
+import { useRef, useState } from "react";
+import { semMovimento, useRolagem } from "@/rolagem";
 
 // Frases aprovadas no banco de frases do after movie. Nenhum nome vai para a tela.
 const frases = [
@@ -11,21 +12,22 @@ const frases = [
 ];
 
 const Publico = () => {
-  const ref = useRef<HTMLElement>(null);
-  useEntrada(ref);
+  const foto = useRef<HTMLElement>(null);
+  const [calmo] = useState(semMovimento);
+  useRolagem(foto, "passa", (p) => { if (!calmo) foto.current?.style.setProperty("--perto", (1.14 - 0.14 * p).toFixed(4)); });
   return (
     <>
-      <section id="publico" className="palco plateia">
+      <section ref={foto} id="publico" className="palco plateia">
         <img src="/img/aplauso.webp" srcSet="/img/aplauso-m.webp 1000w, /img/aplauso.webp 2200w" sizes="(max-width: 760px) 160vw, 100vw" alt="As duas artistas de costas, agradecendo diante da plateia" loading="lazy" width="2200" height="1467" />
       </section>
-      <section ref={ref} className="secao laranja corte publico">
+      <section className="secao laranja corte publico">
         <i className="fio fio-vermelho" data-entra aria-hidden="true" />
         <div className="miolo">
-          <h2 className="titulo">Mais de <b>1.100 pessoas</b> já se sentaram a esta mesa.</h2>
+          <h2 className="titulo" data-entra>Mais de <b>1.100 pessoas</b> já se sentaram a esta mesa.</h2>
           <ul className="frases">
             {frases.map(([f, onde], i) => (
               <li key={f} className={`frase frase-${i + 1}`} data-entra>
-                <q>{f}</q>
+                <div className="fita"><q>{f}</q></div>
                 <span>Quem assistiu em {onde}</span>
               </li>
             ))}

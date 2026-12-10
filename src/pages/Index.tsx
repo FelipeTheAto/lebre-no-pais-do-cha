@@ -1,3 +1,4 @@
+import { useEntrada } from "@/rolagem";
 import Topo from "@/secoes/Topo";
 import Abertura from "@/secoes/Abertura";
 import Historia from "@/secoes/Historia";
@@ -10,7 +11,9 @@ import Lista from "@/secoes/Lista";
 import Perguntas from "@/secoes/Perguntas";
 import Rodape from "@/secoes/Rodape";
 
-const Index = () => (
+const Index = () => {
+  useEntrada();
+  return (
   <>
     <Topo />
     <main>
@@ -26,6 +29,7 @@ const Index = () => (
     </main>
     <Rodape />
   </>
-);
+  );
+};
 
 export default Index;

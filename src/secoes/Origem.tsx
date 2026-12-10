@@ -16,7 +16,7 @@ const Origem = () => (
     <div className="origem-cena">
       <img src="/img/luiza.webp" srcSet="/img/luiza-m.webp 1000w, /img/luiza.webp 1700w" sizes="(max-width: 760px) 150vw, 100vw" alt="A atriz de braços erguidos na cena final" loading="lazy" width="1700" height="1294" />
       <div className="origem-texto">
-        <h2 className="titulo">Da terapia <b>para o palco.</b></h2>
+        <h2 className="titulo" data-entra>Da terapia <b>para o palco.</b></h2>
         <p>Luiza Barbosa escreveu a Lebre a partir de uma amizade que viveu e dos meses que levou para entender o que tinha acontecido.</p>
         <blockquote>
           <p>Essa não é uma história alegre, mas pode ser uma história feliz.</p>

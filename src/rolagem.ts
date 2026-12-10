@@ -4,6 +4,14 @@ import { useEffect, useRef, type RefObject } from "react";
 export const limita = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 export const trecho = (p: number, ini: number, fim: number) => limita((p - ini) / (fim - ini));
 
+/** Liga ou desliga as animações para este visitante e recarrega a página. */
+export const trocaAnimacoes = () => {
+  const ligar = semMovimento();
+  try { localStorage.setItem("lebre-animacoes", ligar ? "sim" : "nao"); } catch { /* sem armazenamento: segue o aparelho */ }
+  window.scrollTo(0, 0);
+  window.location.href = window.location.pathname;
+};
+
 export const semMovimento = () => document.documentElement.classList.contains("calmo");
 
 /**
@@ -37,17 +45,15 @@ export const useRolagem = (ref: RefObject<HTMLElement>, modo: "preso" | "passa",
   }, [ref, modo]);
 };
 
-/** Marca com .visto, uma vez só, cada elemento com [data-entra] dentro do bloco. */
-export const useEntrada = (ref: RefObject<HTMLElement>) => {
+/** Marca com .visto, uma vez só, cada elemento com [data-entra] da página. */
+export const useEntrada = () => {
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const alvos = el.querySelectorAll("[data-entra]");
+    const alvos = document.querySelectorAll("[data-entra]");
     const olho = new IntersectionObserver(
       (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); olho.unobserve(e.target); } }),
       { threshold: 0.25 }
     );
     alvos.forEach((a) => olho.observe(a));
     return () => olho.disconnect();
-  }, [ref]);
+  }, []);
 };
