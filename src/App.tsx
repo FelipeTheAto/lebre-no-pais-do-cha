@@ -1,16 +1,13 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Programa from "./pages/Programa";
 import NotFound from "./pages/NotFound";
 
-const App = () => (
-  <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="/programa" element={<Programa />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-  </BrowserRouter>
-);
+// Três páginas não precisam de biblioteca de rotas: menos código de terceiros, menos brecha.
+const App = () => {
+  const caminho = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (caminho === "/" || caminho === "/index.html") return <Index />;
+  if (caminho === "/programa") return <Programa />;
+  return <NotFound />;
+};
 
 export default App;

@@ -38,10 +38,9 @@ jobs:
           tmp_dir=$(mktemp -d)
 
           # Copy build output
-          cp -r dist/* "$tmp_dir/"
-
-          # Add .htaccess for SPA routing
-          printf '<IfModule mod_rewrite.c>\n  RewriteEngine On\n  RewriteBase /\n  RewriteRule ^index\\.html$ - [L]\n  RewriteCond %%{REQUEST_FILENAME} !-f\n  RewriteCond %%{REQUEST_FILENAME} !-d\n  RewriteRule . /index.html [L]\n</IfModule>\n' > "$tmp_dir/.htaccess"
+          # dist/. leva também o .htaccess, gerado pelo build (vite.config.ts)
+          cp -r dist/. "$tmp_dir/"
+          rm -f "$tmp_dir/_headers" # formato da Cloudflare, só usado no teste
 
           # Clean working directory before switching branches
           git clean -fd

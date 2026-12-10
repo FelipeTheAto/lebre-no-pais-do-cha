@@ -32,7 +32,31 @@ insert into lebre.segredo (sal)
   select gen_random_uuid()::text || gen_random_uuid()::text
   where not exists (select 1 from lebre.segredo);
 
+-- municípios oficiais (IBGE), carregados por banco/carregar_municipios.py: barra cidade inventada
+create table if not exists lebre.municipios (
+  uf    text not null,
+  nome  text not null,
+  chave text not null,
+  primary key (uf, chave)
+);
+alter table lebre.municipios enable row level security;
+
+-- "francisco beltrao" e "Francisco Beltrão" são a mesma cidade (igual ao simples() da página)
+create or replace function lebre.simples(t text) returns text
+language sql immutable set search_path = '' as $$
+  select btrim(regexp_replace(regexp_replace(translate(lower(t),
+    'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn'), '[''’-]', ' ', 'g'), '\s+', ' ', 'g'));
+$$;
+revoke all on function lebre.simples(text) from public, anon, authenticated;
+
 revoke all on all tables in schema lebre from public, anon, authenticated;
+
+-- o Supabase vem de fábrica dando acesso público a toda tabela nova do esquema "public";
+-- aqui isso é desligado, para nada que se crie no futuro nascer aberto sem querer
+alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated;
+alter default privileges for role postgres revoke execute on functions from public;
 
 create or replace function public.entrar_na_lista(
   nome text, whatsapp text, estado text, cidade text, aceite boolean, origem text default null, site text default null
@@ -50,10 +74,14 @@ begin
   if coalesce(site, '') <> '' then return jsonb_build_object('ok', true); end if;
 
   if aceite is not true then return jsonb_build_object('ok', false, 'motivo', 'aceite'); end if;
-  if char_length(v_nome) not between 2 and 80 or char_length(v_cidade) not between 2 and 60
-     or v_uf !~ '^[A-Z]{2}$' or v_fone !~ '^[1-9][0-9]{9,10}$' then
+  -- nome só com letras (barra link, código e propaganda); telefone com DDD que existe
+  if v_nome !~ '^[[:alpha:]][[:alpha:] .''’-]{1,79}$'
+     or v_fone !~ '^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9[0-9]{8}|[2-5][0-9]{7})$' then
     return jsonb_build_object('ok', false, 'motivo', 'dados');
   end if;
+  -- a cidade precisa existir naquele estado, e fica gravada com a grafia oficial
+  select m.nome into v_cidade from lebre.municipios m where m.uf = v_uf and m.chave = lebre.simples(left(v_cidade, 80));
+  if v_cidade is null then return jsonb_build_object('ok', false, 'motivo', 'dados'); end if;
 
   select md5(s.sal || coalesce(v_cab->>'cf-connecting-ip', v_cab->>'x-forwarded-for', 'sem')) into v_quem from lebre.segredo s limit 1;
   delete from lebre.freio where quando < now() - interval '1 day';

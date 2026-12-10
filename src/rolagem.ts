@@ -9,7 +9,7 @@ export const trocaAnimacoes = () => {
   const ligar = semMovimento();
   try { localStorage.setItem("lebre-animacoes", ligar ? "sim" : "nao"); } catch { /* sem armazenamento: segue o aparelho */ }
   window.scrollTo(0, 0);
-  window.location.href = window.location.pathname;
+  window.location.href = "/"; // endereço fixo: usar o caminho atual permitiria desviar a pessoa para outro site
 };
 
 export const semMovimento = () => document.documentElement.classList.contains("calmo");

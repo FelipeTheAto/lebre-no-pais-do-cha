@@ -1,21 +1,76 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+import fs from "fs";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
-    hmr: {
-      overlay: false,
-    },
+// Proteções que o servidor manda junto com a página. Uma fonte só, escrita nos dois formatos:
+// .htaccess (Hostinger, site oficial) e _headers (Cloudflare, teste).
+const CSP = [
+  "default-src 'none'",
+  "script-src 'self' https://connect.facebook.net https://www.googletagmanager.com",
+  "style-src 'self'",
+  "img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br",
+  "font-src 'self'",
+  "media-src 'self'",
+  "connect-src 'self' https://jkdepeouxxjqbznuvrrg.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br",
+  "frame-src https://www.facebook.com",
+  "form-action 'self' https://www.facebook.com",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const PROTECOES: Record<string, string> = {
+  "Content-Security-Policy": CSP, // só roda código nosso e dos medidores; ninguém põe a página dentro de outra
+  "Strict-Transport-Security": "max-age=31536000", // sempre conexão segura
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+};
+
+const PROGRAMA = {
+  titulo: "Programa da peça | Lebre no País do Chá",
+  descricao: "Ficha técnica, textos e créditos da temporada de 2026 da Lebre no País do Chá, peça de teatro e dança da TheAto Produções.",
+};
+
+const finaliza = (): Plugin => ({
+  name: "lebre-finaliza",
+  apply: "build",
+  closeBundle() {
+    const saida = path.resolve(__dirname, "dist");
+    const html = fs.readFileSync(path.join(saida, "index.html"), "utf8");
+    // /programa ganha título e descrição próprios para Google e WhatsApp
+    const programa = html
+      .replace(/<title>.*?<\/title>/, `<title>${PROGRAMA.titulo}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*/, `$1${PROGRAMA.descricao}`)
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${PROGRAMA.titulo}`)
+      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${PROGRAMA.descricao}`)
+      .replace(/((?:rel="canonical" href|property="og:url" content)="[^"]*\/)"/g, '$1programa/"');
+    fs.mkdirSync(path.join(saida, "programa"), { recursive: true });
+    fs.writeFileSync(path.join(saida, "programa/index.html"), programa);
+
+    const linhas = Object.entries(PROTECOES);
+    fs.writeFileSync(path.join(saida, "_headers"), `/*\n${linhas.map(([k, v]) => `  ${k}: ${v}`).join("\n")}\n`);
+    fs.writeFileSync(path.join(saida, ".htaccess"), [
+      "<IfModule mod_headers.c>",
+      ...linhas.map(([k, v]) => `  Header always set ${k} "${v}"`),
+      "</IfModule>",
+      "<IfModule mod_rewrite.c>",
+      "  RewriteEngine On",
+      "  RewriteBase /",
+      "  RewriteRule ^index\\.html$ - [L]",
+      "  RewriteCond %{REQUEST_FILENAME} !-f",
+      "  RewriteCond %{REQUEST_FILENAME} !-d",
+      "  RewriteRule . /index.html [L]",
+      "</IfModule>",
+      "",
+    ].join("\n"));
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-}));
+});
+
+export default defineConfig({
+  plugins: [react(), finaliza()],
+  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+});
