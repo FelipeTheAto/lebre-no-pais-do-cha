@@ -86,7 +86,7 @@ b { font-weight: 800; }
 @media (min-width: 860px) { .topo nav { display: flex; } }
 
 /* ── 1 · abertura: pelo olho da lebre até o palco ── */
-.abertura { height: 300vh; height: 300svh; position: relative; }
+.abertura { height: 205vh; height: 205svh; position: relative; }
 .ab-quadro { --ex: 70%; --ey: 45%; --r: 0px; --zoom: 1; --texto: 1; --pergunta: 0; --foto: 1.14; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--palco); }
 .ab-marca { color: #14171a; position: absolute; inset: 0; background: var(--laranja) url(/img/fundo-laranja.webp) center / cover; }
 .ab-recorte { position: absolute; inset: 0; background: var(--pessego) url(/img/fundo-pessego.webp) center / cover; clip-path: polygon(52% 0, 47% 26%, 53% 48%, 45% 70%, 50% 100%, 100% 100%, 100% 0); }
@@ -246,9 +246,9 @@ b { font-weight: 800; }
 .lista-cartao { background: var(--lavanda); padding: clamp(1.5rem, 3vw, 2.6rem); clip-path: polygon(0 1.2%, 98.5% 0, 100% 98.6%, 1.2% 100%); }
 .lista form { display: grid; gap: 1.15rem; }
 .lista label { display: grid; gap: .35rem; font-weight: 700; }
-.lista input:not([type=checkbox]) { width: 100%; min-height: 54px; padding: .5rem .9rem; border: 2px solid var(--grafite); background: #fff; font: inherit; font-weight: 500; color: var(--grafite); border-radius: 0; }
+.lista select, .lista input:not([type=checkbox]) { width: 100%; min-height: 54px; padding: .5rem .9rem; border: 2px solid var(--grafite); background: #fff; font: inherit; font-weight: 500; color: var(--grafite); border-radius: 0; }
 .lista input::placeholder { color: #6b6d72; }
-.lista input:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
+.lista select:focus-visible, .lista input:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
 .lista .aceite { grid-template-columns: 26px 1fr; gap: .8rem; font-weight: 400; font-size: 1rem; line-height: 1.4; align-items: start; cursor: pointer; }
 .aceite input { width: 26px; height: 26px; accent-color: var(--vermelho); }
 .aviso-teste { font-size: .9375rem; background: var(--pessego); padding: .5rem .8rem; }
@@ -352,3 +352,7 @@ html.calmo { scroll-behavior: auto; }
 /* a xícara desce com o fio */
 .vivo .lista-xicara[data-entra]:not(.visto) { transform: translateY(-46%); }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) { @keyframes recorte-chega { from { transform: translateY(22%); } } }
+
+/* estado e cidade */
+.lugar { display: grid; gap: 1.15rem; }
+.lista select { appearance: none; cursor: pointer; padding-right: 2.4rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2325292b' stroke-width='2'/%3E%3C/svg%3E") right .9rem center / 13px no-repeat; }

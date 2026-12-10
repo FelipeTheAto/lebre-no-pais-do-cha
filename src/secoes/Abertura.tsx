@@ -69,21 +69,21 @@ const Abertura = () => {
   useRolagem(secao, "preso", (p) => {
     const q = quadro.current;
     if (!q) return;
-    const k = trecho(p, 0.05, 0.62);
+    const k = trecho(p, 0.01, 0.52);
     const { raioOlho, raioTotal } = med.current;
-    const r = k <= 0 ? 0 : raioOlho * Math.min(1, k * 8) + (raioTotal - raioOlho) * Math.pow(k, 2.6);
+    const r = k <= 0 ? 0 : raioOlho * Math.min(1, k * 8) + (raioTotal - raioOlho) * Math.pow(k, 1.9);
     q.style.setProperty("--r", `${r.toFixed(1)}px`);
     if (!calmo) q.style.setProperty("--zoom", (1 + 0.5 * Math.pow(k, 1.6)).toFixed(4));
     q.style.setProperty("--texto", limita(1 - k * 2.6).toFixed(3));
-    q.style.setProperty("--sombra", trecho(p, 0.42, 0.62).toFixed(3));
-    q.style.setProperty("--pergunta", trecho(p, 0.6, 0.78).toFixed(3));
-    const ida = trecho(p, 0.24, 0.62);
+    q.style.setProperty("--sombra", trecho(p, 0.34, 0.52).toFixed(3));
+    q.style.setProperty("--pergunta", trecho(p, 0.46, 0.62).toFixed(3));
+    const ida = trecho(p, 0.18, 0.52);
     const volta = 1 - ida * ida * (3 - 2 * ida);
     q.style.setProperty("--dx", `${(med.current.dx * volta).toFixed(1)}px`);
     q.style.setProperty("--dy", `${(med.current.dy * volta).toFixed(1)}px`);
     // o chá esfria: com a pergunta na tela, a cena vai perdendo a cor e a luz
-    q.style.setProperty("--calor", (1 - trecho(p, 0.72, 1)).toFixed(3));
-    q.style.setProperty("--foto", (1.14 - 0.14 * trecho(p, 0.05, 0.85)).toFixed(4));
+    q.style.setProperty("--calor", (1 - trecho(p, 0.66, 1)).toFixed(3));
+    q.style.setProperty("--foto", (1.14 - 0.14 * trecho(p, 0.01, 0.75)).toFixed(4));
     q.classList.toggle("no-palco", k > 0.45);
   });
 
