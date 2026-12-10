@@ -42,6 +42,10 @@ const Lista = () => {
   };
   useEffect(() => { confereCidade(); }, [cidades, cidade]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // o cartão encolhe depois do envio: traz a confirmação para o meio da tela
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (pronto) aviso.current?.scrollIntoView({ block: "center" }); }, [pronto]);
+
   const envia = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (enviando) return;
@@ -83,7 +87,7 @@ const Lista = () => {
 
         <div className="lista-cartao">
           {pronto ? (
-            <div className="lista-pronto" role="status">
+            <div ref={aviso} className="lista-pronto" role="status">
               <h3>Sua xícara está guardada, {pronto.nome}.</h3>
               <p>Quando a Lebre marcar sessão perto de {pronto.cidade}, você fica sabendo primeiro.</p>
             </div>
