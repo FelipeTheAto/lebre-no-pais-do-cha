@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 export const limita = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 export const trecho = (p: number, ini: number, fim: number) => limita((p - ini) / (fim - ini));
 
-export const semMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const semMovimento = () => document.documentElement.classList.contains("calmo");
 
 /**
  * Chama `pinta(p)` a cada quadro de rolagem.
