@@ -251,7 +251,11 @@ b { font-weight: 800; }
 .lista select:focus-visible, .lista input:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 2px; }
 .lista .aceite { grid-template-columns: 26px 1fr; gap: .8rem; font-weight: 400; font-size: 1rem; line-height: 1.4; align-items: start; cursor: pointer; }
 .aceite input { width: 26px; height: 26px; accent-color: var(--vermelho); }
-.aviso-teste { font-size: .9375rem; background: var(--pessego); padding: .5rem .8rem; }
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.lista .erro { background: var(--vermelho); color: #fff; padding: .6rem .9rem; font-weight: 700; line-height: 1.35; }
+.lista .uso { font-size: .9375rem; line-height: 1.4; }
+.lista .uso a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.lista .botao[disabled] { opacity: .75; cursor: progress; }
 .lista-pronto h3 { font-size: 1.9em; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; }
 .lista-pronto p { margin-top: 1em; }
 .lista-convite a { font-weight: 800; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }

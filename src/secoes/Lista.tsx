@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ESTADOS } from "@/estados";
-import { LISTA_ATIVA, THEATO } from "@/config";
+import { INSTAGRAM, LISTA, THEATO } from "@/config";
 
 const formataFone = (v: string) => {
   const n = v.replace(/\D/g, "").slice(0, 11);
@@ -19,6 +19,8 @@ const Lista = () => {
   const [cidades, setCidades] = useState<string[]>([]);
   const [carregar, setCarregar] = useState(false);
   const campoCidade = useRef<HTMLInputElement>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
   const [pronto, setPronto] = useState<null | { nome: string; cidade: string }>(null);
 
   // a lista de cidades só é baixada quando a pessoa chega ao formulário
@@ -40,11 +42,34 @@ const Lista = () => {
   };
   useEffect(() => { confereCidade(); }, [cidades, cidade]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const envia = (e: FormEvent<HTMLFormElement>) => {
+  const envia = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (enviando) return;
     const f = new FormData(e.currentTarget);
-    // TESTE: nada sai do navegador enquanto LISTA_ATIVA for false (src/config.ts)
-    setPronto({ nome: String(f.get("nome")).trim().split(" ")[0], cidade: `${confereCidade()} (${uf})` });
+    const nome = String(f.get("nome")).trim();
+    const certa = confereCidade();
+    setErro("");
+    setEnviando(true);
+    const espera = new AbortController();
+    const limite = setTimeout(() => espera.abort(), 15000);
+    try {
+      const resp = await fetch(LISTA.url, {
+        method: "POST",
+        signal: espera.signal,
+        headers: { "Content-Type": "application/json", apikey: LISTA.chave },
+        body: JSON.stringify({ nome, whatsapp: fone, estado: uf, cidade: certa, aceite: f.get("aceite") === "on", origem: location.hostname, site: String(f.get("site") ?? "") }),
+      });
+      const r = await resp.json();
+      if (resp.ok && r.ok === true) setPronto({ nome: nome.split(" ")[0], cidade: `${certa} (${uf})` });
+      else if (r.motivo === "dados") setErro("Algum dado não passou. Confira o nome, o WhatsApp com DDD e a cidade.");
+      else if (r.motivo === "calma") setErro("Muita gente chegando ao mesmo tempo. Espere alguns minutos e tente de novo.");
+      else throw new Error("resposta inesperada");
+    } catch {
+      setErro("Não deu para guardar seu contato agora. Confira a internet e tente de novo.");
+    } finally {
+      clearTimeout(limite);
+      setEnviando(false);
+    }
   };
 
   return (
@@ -61,7 +86,6 @@ const Lista = () => {
             <div className="lista-pronto" role="status">
               <h3>Sua xícara está guardada, {pronto.nome}.</h3>
               <p>Quando a Lebre marcar sessão perto de {pronto.cidade}, você fica sabendo primeiro.</p>
-              {!LISTA_ATIVA && <p className="aviso-teste">Página de teste: este cadastro não foi guardado.</p>}
             </div>
           ) : (
             <form onSubmit={envia} onFocus={() => setCarregar(true)}>
@@ -75,8 +99,10 @@ const Lista = () => {
                 <datalist id="cidades">{cidades.map((c) => <option key={c} value={c} />)}</datalist>
               </div>
               <label className="aceite"><input type="checkbox" name="aceite" required /><span>Aceito receber avisos da Lebre no País do Chá pelo WhatsApp. Posso sair quando quiser.</span></label>
-              <button type="submit" className="botao botao-cheio">Quero ser avisado</button>
-              {!LISTA_ATIVA && <p className="aviso-teste">Página de teste: o cadastro ainda não é guardado.</p>}
+              <div className="isca" aria-hidden="true"><label>Site<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
+              <button type="submit" className="botao botao-cheio" disabled={enviando}>{enviando ? "Guardando..." : "Quero ser avisado"}</button>
+              {erro && <p className="erro" role="alert">{erro}</p>}
+              <p className="uso">Seu contato só serve para avisar das sessões da Lebre. Para sair da lista, chame a gente no <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
             </form>
           )}
         </div>
