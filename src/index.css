@@ -360,3 +360,12 @@ html.calmo { scroll-behavior: auto; }
 /* estado e cidade */
 .lugar { display: grid; gap: 1.15rem; }
 .lista select { appearance: none; cursor: pointer; padding-right: 2.4rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2325292b' stroke-width='2'/%3E%3C/svg%3E") right .9rem center / 13px no-repeat; }
+
+/* lista de cidades */
+.campo-cidade { display: grid; gap: .35rem; scroll-margin-top: 2px; }
+.campo-cidade ul { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: -.35rem 0 0; background: #fff; border: 2px solid var(--grafite); border-top: 0; }
+.campo-cidade li { display: flex; align-items: center; min-height: 48px; padding: .3rem .9rem; font-weight: 500; cursor: pointer; border-bottom: 1px solid #e3e1ea; }
+.campo-cidade li:last-child { border-bottom: 0; }
+.campo-cidade li.em-foco, .campo-cidade li[aria-selected=true] { background: var(--pessego); }
+@media (hover: hover) { .campo-cidade li:hover { background: var(--pessego); } }
+.cidade-aviso { font-size: .9375rem; background: #fff; border: 2px solid var(--grafite); border-top: 0; margin-top: -.35rem; padding: .7rem .9rem; line-height: 1.35; }

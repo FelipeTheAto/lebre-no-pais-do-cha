@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import CampoCidade from "./CampoCidade";
 import { ESTADOS } from "@/estados";
 import { INSTAGRAM, LISTA, THEATO } from "@/config";
 
@@ -9,38 +10,14 @@ const formataFone = (v: string) => {
   return `(${n.slice(0, 2)}) ${n.slice(2, n.length - 4)}-${n.slice(-4)}`;
 };
 
-// "francisco beltrao" e "Francisco Beltrão" são a mesma cidade
-const simples = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’-]/g, " ").replace(/\s+/g, " ").trim();
-
 const Lista = () => {
   const [fone, setFone] = useState("");
   const [uf, setUf] = useState("PR");
   const [cidade, setCidade] = useState("");
-  const [cidades, setCidades] = useState<string[]>([]);
   const [carregar, setCarregar] = useState(false);
-  const campoCidade = useRef<HTMLInputElement>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [pronto, setPronto] = useState<null | { nome: string; cidade: string }>(null);
-
-  // a lista de cidades só é baixada quando a pessoa chega ao formulário
-  useEffect(() => {
-    if (!carregar) return;
-    let vale = true;
-    setCidades([]);
-    fetch(`/cidades/${uf}.json`).then((x) => x.json()).then((l) => { if (vale) setCidades(l); }).catch(() => undefined);
-    return () => { vale = false; };
-  }, [uf, carregar]);
-
-  const achaCidade = () => cidades.find((c) => simples(c) === simples(cidade));
-  const confereCidade = () => {
-    const certa = achaCidade();
-    if (certa && certa !== cidade) setCidade(certa);
-    // se a lista não carregou (sem internet boa), aceita o que a pessoa escreveu
-    campoCidade.current?.setCustomValidity(!cidades.length || certa || !cidade.trim() ? "" : "Não achamos essa cidade nesse estado. Confira o estado ou escolha uma da lista.");
-    return certa ?? cidade.trim();
-  };
-  useEffect(() => { confereCidade(); }, [cidades, cidade]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // o cartão encolhe depois do envio: traz a confirmação para o meio da tela
   const aviso = useRef<HTMLDivElement>(null);
@@ -51,7 +28,7 @@ const Lista = () => {
     if (enviando) return;
     const f = new FormData(e.currentTarget);
     const nome = String(f.get("nome")).trim();
-    const certa = confereCidade();
+    const certa = cidade.trim();
     setErro("");
     setEnviando(true);
     const espera = new AbortController();
@@ -92,15 +69,14 @@ const Lista = () => {
               <p>Quando a Lebre marcar sessão perto de {pronto.cidade}, você fica sabendo primeiro.</p>
             </div>
           ) : (
-            <form onSubmit={envia} onFocus={() => setCarregar(true)}>
+            <form onSubmit={envia} onFocus={() => setCarregar(true)} onPointerDown={() => setCarregar(true)}>
               <label>Seu nome<input name="nome" required autoComplete="name" pattern=".*\S.*" /></label>
               <label>WhatsApp<input name="whatsapp" type="tel" inputMode="tel" required autoComplete="tel-national" placeholder="(45) 99999-9999" minLength={14} value={fone} onChange={(e) => setFone(formataFone(e.target.value))} /></label>
               <div className="lugar">
                 <label>Estado<select name="estado" required autoComplete="address-level1" value={uf} onChange={(e) => { setUf(e.target.value); setCidade(""); }}>
                   {ESTADOS.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
                 </select></label>
-                <label>Cidade<input ref={campoCidade} name="cidade" list="cidades" required autoComplete="off" placeholder="Digite e escolha" value={cidade} onChange={(e) => setCidade(e.target.value)} /></label>
-                <datalist id="cidades">{cidades.map((c) => <option key={c} value={c} />)}</datalist>
+                <CampoCidade uf={uf} valor={cidade} muda={setCidade} carregar={carregar} />
               </div>
               <label className="aceite"><input type="checkbox" name="aceite" required /><span>Aceito receber avisos da Lebre no País do Chá pelo WhatsApp. Posso sair quando quiser.</span></label>
               <div className="isca" aria-hidden="true"><label>Site<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
