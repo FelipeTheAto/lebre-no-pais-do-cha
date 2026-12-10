@@ -38,7 +38,7 @@ const Lista = () => {
         method: "POST",
         signal: espera.signal,
         headers: { "Content-Type": "application/json", apikey: LISTA.chave },
-        body: JSON.stringify({ nome, whatsapp: fone, estado: uf, cidade: certa, aceite: f.get("aceite") === "on", origem: location.hostname, site: String(f.get("site") ?? "") }),
+        body: JSON.stringify({ nome, whatsapp: fone, estado: uf, cidade: certa, aceite: f.get("aceite") === "on" && f.get("maior") === "on", origem: `${location.hostname} | 18+ ou responsável autorizou`, site: String(f.get("site") ?? "") }),
       });
       const r = await resp.json();
       if (resp.ok && r.ok === true) setPronto({ nome: nome.split(" ")[0], cidade: `${certa} (${uf})` });
@@ -79,6 +79,7 @@ const Lista = () => {
                 <CampoCidade uf={uf} valor={cidade} muda={setCidade} carregar={carregar} />
               </div>
               <label className="aceite"><input type="checkbox" name="aceite" required /><span>Aceito receber avisos da Lebre no País do Chá pelo WhatsApp. Posso sair quando quiser.</span></label>
+              <label className="aceite"><input type="checkbox" name="maior" required /><span>Tenho 18 anos ou mais, ou um responsável autorizou.</span></label>
               <div className="isca" aria-hidden="true"><label>Site<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
               <button type="submit" className="botao botao-cheio" disabled={enviando}>{enviando ? "Guardando..." : "Quero ser avisado"}</button>
               {erro && <p className="erro" role="alert">{erro}</p>}
