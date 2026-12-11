@@ -44,12 +44,13 @@ const CampoCidade = ({ uf, valor, muda, carregar }: Props) => {
     campo.current?.setCustomValidity(!cidades.length || certa || !procura ? "" : `Escolha uma cidade da lista (estado: ${estado}).`);
   }, [certa, valor, procura, cidades, estado, muda]);
 
-  // fecha ao tocar fora
+  // fecha ao tocar fora, só depois que o toque termina: fechar antes faz o formulário subir no meio do
+  // toque, e ele cai fora do que a pessoa queria marcar
   useEffect(() => {
     if (!aberta) return;
-    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setAberta(false); };
-    document.addEventListener("pointerdown", fora);
-    return () => document.removeEventListener("pointerdown", fora);
+    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setTimeout(() => setAberta(false), 150); };
+    document.addEventListener("pointerup", fora);
+    return () => document.removeEventListener("pointerup", fora);
   }, [aberta]);
 
   const abre = () => {
