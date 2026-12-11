@@ -30,6 +30,27 @@ const PROTECOES: Record<string, string> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
+// Cópias guardadas no navegador: tudo é conferido com o servidor a cada visita (só baixa de novo o
+// que mudou). A exceção é o código da página, que troca de nome a cada publicação.
+const CACHE = [
+  '  Header set Cache-Control "no-cache"',
+  '  <FilesMatch "^index-[A-Za-z0-9_-]{8}\\.(js|css)$">',
+  '    Header set Cache-Control "public, max-age=604800"',
+  "  </FilesMatch>",
+];
+
+// Código das versões anteriores a 10/12/2026, que saíam sem essa conferência. Quem ainda tem a página
+// antiga guardada pede um destes arquivos: ele recarrega a página (uma vez só) e traz a atual.
+const ANTIGOS = ["Y7rvmgID", "Cs4unWlv", "57zaxK50", "8VbQEygC", "BLw18u1D", "rw9fwaes"];
+const RECARREGA = `(function () {
+  try {
+    if (sessionStorage.getItem("lebre-recarregou")) return;
+    sessionStorage.setItem("lebre-recarregou", "1");
+  } catch (e) { return; }
+  location.reload();
+})();
+`;
+
 const PROGRAMA = {
   titulo: "Programa da peça | Lebre no País do Chá",
   descricao: "Ficha técnica, textos e créditos da temporada de 2026 da Lebre no País do Chá, peça de teatro e dança da TheAto Produções.",
@@ -51,16 +72,20 @@ const finaliza = (): Plugin => ({
     fs.mkdirSync(path.join(saida, "programa"), { recursive: true });
     fs.writeFileSync(path.join(saida, "programa/index.html"), programa);
 
+    for (const nome of ANTIGOS) fs.writeFileSync(path.join(saida, `assets/index-${nome}.js`), RECARREGA);
+
     const linhas = Object.entries(PROTECOES);
     fs.writeFileSync(path.join(saida, "_headers"), `/*\n${linhas.map(([k, v]) => `  ${k}: ${v}`).join("\n")}\n`);
     fs.writeFileSync(path.join(saida, ".htaccess"), [
       "<IfModule mod_headers.c>",
       ...linhas.map(([k, v]) => `  Header always set ${k} "${v}"`),
+      ...CACHE,
       "</IfModule>",
       "<IfModule mod_rewrite.c>",
       "  RewriteEngine On",
       "  RewriteBase /",
       "  RewriteRule ^index\\.html$ - [L]",
+      "  RewriteCond %{REQUEST_URI} !^/assets/", // código que não existe dá erro, em vez de devolver a página no lugar
       "  RewriteCond %{REQUEST_FILENAME} !-f",
       "  RewriteCond %{REQUEST_FILENAME} !-d",
       "  RewriteRule . /index.html [L]",
