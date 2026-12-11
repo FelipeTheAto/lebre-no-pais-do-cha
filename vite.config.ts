@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import fs from "fs";
+import { createHash } from "crypto";
 
 // Proteções que o servidor manda junto com a página. Uma fonte só, escrita nos dois formatos:
 // .htaccess (Hostinger, site oficial) e _headers (Cloudflare, teste).
@@ -30,14 +31,34 @@ const PROTECOES: Record<string, string> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-// Cópias guardadas no navegador: tudo é conferido com o servidor a cada visita (só baixa de novo o
-// que mudou). A exceção é o código da página, que troca de nome a cada publicação.
+// Cópias guardadas no navegador. A página é conferida com o servidor a cada visita. O resto pode ficar
+// guardado 7 dias, porque o endereço muda junto com o arquivo: o código pelo nome, e imagem, fonte e
+// vídeo pelo ?v= que o plugin "versiona" põe. Não usar no-cache nas imagens: a rede da Hostinger
+// reenvia o arquivo inteiro a cada visita.
 const CACHE = [
   '  Header set Cache-Control "no-cache"',
-  '  <FilesMatch "^index-[A-Za-z0-9_-]{8}\\.(js|css)$">',
+  '  <FilesMatch "\\.(js|css|webp|svg|png|jpg|ico|woff2|mp4)$">',
   '    Header set Cache-Control "public, max-age=604800"',
   "  </FilesMatch>",
 ];
+
+// "/img/foto.webp" vira "/img/foto.webp?v=1a2b3c4d", com o código tirado do conteúdo do arquivo
+const PUBLICO = path.resolve(__dirname, "public");
+const versoes = new Map(
+  fs.readdirSync(PUBLICO, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.(js|webp|svg|png|jpg|ico|woff2|mp4|pdf)$/.test(f))
+    .map((f) => [`/${f.replaceAll("\\", "/")}`, createHash("sha1").update(fs.readFileSync(path.join(PUBLICO, f))).digest("hex").slice(0, 8)]),
+);
+const comVersao = (t: string) => t.replace(/(?<=[\s"'`(])\/[\w./-]+\.\w+(?=[\s"'`)])/g, (u) => (versoes.has(u) ? `${u}?v=${versoes.get(u)}` : u));
+const versiona = (): Plugin => ({
+  name: "lebre-versiona",
+  apply: "build",
+  enforce: "pre",
+  transform(codigo, id) {
+    if (/[\\/]src[\\/].+\.(tsx?|css)$/.test(id)) return { code: comVersao(codigo), map: null };
+  },
+  transformIndexHtml: { order: "post", handler: comVersao },
+});
 
 // Código das versões anteriores a 10/12/2026, que saíam sem essa conferência. Quem ainda tem a página
 // antiga guardada pede um destes arquivos: ele recarrega a página (uma vez só) e traz a atual.
@@ -96,6 +117,6 @@ const finaliza = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), finaliza()],
+  plugins: [versiona(), react(), finaliza()],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
 });
